@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Owwy's privacy manifest.
+
+  Apple stopped accepting uploads without one on 1 May 2024 for any app that
+  touches a "required reason" API. Owwy reaches one: @capacitor/filesystem
+  reads a file's creation and modification time when it writes an export into
+  the app's own cache directory, and that plugin ships no manifest of its own,
+  so the app declares it here.
+
+  Everything else is empty because it is empty: Owwy collects nothing, sends
+  nothing anywhere, and has no analytics, no advertising and no account. The
+  one thing that ever leaves the device is a question the user types, to the
+  AI service whose key they entered themselves — their request to a service
+  they chose, not collection by Owwy.
+
+  Keep this in step with the App Privacy answers in App Store Connect. Apple
+  compares them, and a disagreement is a rejection.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<!-- C617.1: the timestamps, size or other metadata of files inside
+			     the app container. Exports are written to, and read back from,
+			     Owwy's own cache directory and nowhere else. -->
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

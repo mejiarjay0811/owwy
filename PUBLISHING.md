@@ -21,6 +21,9 @@ to unlock, and no purchase to restore. Everyone who has the app has all of it.
 | Launcher, adaptive and notification icons | `node scripts/native-icons.mjs`, drawn from `public/icons/app-icon-1024.png` |
 | Release signing | Wired to `android/keystore.properties`, which is gitignored |
 | Cloud backup | **Off.** Android would otherwise copy the whole financial history to the user's Drive, which contradicts the one promise Owwy makes |
+| iOS privacy manifest | `ios/App/App/PrivacyInfo.xcprivacy`, already in the App target's Resources. Declares the one required-reason API Owwy reaches (file timestamps, `C617.1`) and that it collects nothing and tracks nobody |
+| Camera purpose string | `NSCameraUsageDescription` in `Info.plist`. The receipt reader opens the camera, and iOS kills an app that asks without one |
+| Landscape | Declared on both platforms and audited at 852x393 and 1194x834 — no overflow, so a reviewer turning the device sideways finds a working app |
 
 ```bash
 npm run cap:sync        # build the web app and copy it into both projects
@@ -63,9 +66,12 @@ this machine does not have.
 3. On the Mac: `npm install && npm run cap:sync && npx cap open ios`, set the team and bundle id, then Product → Archive → Distribute.
 4. **Price** — Apple sells from a fixed list of price points. ₱199 exists on the Philippine tier list; the store picks the matching tier in every other currency.
 5. **App Privacy** answers mirror Play's: no collection, no tracking, no third-party SDKs.
-6. Apple reviews by hand. Two things they ask about for an app like this:
-   - *What does it do without an account?* Everything — say so in the review notes.
-   - *Is there anything to buy inside?* No. A paid app with no IAP is simpler to review than one with.
+6. **Screenshots.** The project is universal (`TARGETED_DEVICE_FAMILY = "1,2"`), so App Store Connect asks for **iPad screenshots as well as iPhone** — a 6.9" iPhone set and a 13" iPad set at minimum. Dropping iPad support would avoid that, but Owwy's layout already works there, so it would be giving something up for nothing.
+7. **Export compliance — decide this before the first upload.** Apple asks whether the app uses non-exempt encryption. The facts: Owwy uses **AES-GCM-256 through WebCrypto** (`lib/security/secrets.ts`) for one purpose — encrypting a BYO AI key at rest on the user's own device. Local protection of the user's own data is generally read as exempt, and `ITSAppUsesNonExemptEncryption` is deliberately **not** set in `Info.plist` so nobody answers this question by accident. It is an export declaration with legal weight: answer it yourself, or have someone qualified answer it, rather than letting a default stand.
+8. Apple reviews by hand. Three things they ask about for an app like this:
+   - *What does it do without an account?* Everything — say so in the review notes. Guideline 5.1.1(v) asks apps not to demand a login they don't need, which Owwy doesn't.
+   - *Is there anything to buy inside?* No. Guideline 3.1.1 only bites when an app unlocks something; Owwy unlocks nothing, which is the simplest position there is.
+   - *Is this just a website in a wrapper?* Guideline 4.2 asks for "features, content, and UI that elevate it beyond a repackaged website". Owwy's answer is that it works with the network off, reads receipts on-device, and uses the system's haptics, notifications, share sheet and file storage. Worth putting in the review notes rather than waiting to be asked.
 
 ---
 

@@ -36,8 +36,13 @@ const VIEWPORTS = [
   { name: "375 iPhone SE", width: 375, height: 667 },
   { name: "393 Pixel", width: 393, height: 852 },
   { name: "430 iPhone Max", width: 430, height: 932 },
+  // Both store builds declare landscape support, so a reviewer may well turn
+  // the device over. A short viewport is its own test: sheets, the bottom bar
+  // and anything pinned to the foot of the screen have far less room.
+  { name: "852x393 phone landscape", width: 852, height: 393 },
   { name: "768 tablet", width: 768, height: 1024 },
   { name: "834 iPad", width: 834, height: 1112 },
+  { name: "1194x834 iPad landscape", width: 1194, height: 834 },
   { name: "1024 small laptop", width: 1024, height: 768 },
   { name: "1280 laptop", width: 1280, height: 800 },
   { name: "1440 desktop", width: 1440, height: 900 },
