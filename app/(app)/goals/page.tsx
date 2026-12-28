@@ -5,13 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { GoalCelebration, GoalDetailSheet, GoalFormSheet, GoalMoneySheet, GOAL_TEMPLATES } from "@/components/goals/goal-sheets";
 import { Page, PageHeader } from "@/components/layout/page";
+import { Pearl } from "@/components/pearl/pearl";
 import { Button, IconButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, Glyph, IconTile, Money, ProgressBar } from "@/components/ui/display";
 import { Chip } from "@/components/ui/form";
 import { useFinance } from "@/hooks/use-finance";
 import { formatShortDate } from "@/lib/dates";
 import { totalRequiredMonthly, type GoalProgress } from "@/lib/finance/goals";
-import { GOAL_PACE_LABEL } from "@/lib/finance/labels";
+import { GOAL_PACE_LABEL, goalPearlMood } from "@/lib/finance/labels";
 import type { SavingsGoal } from "@/types/models";
 
 export default function GoalsPage() {
@@ -176,8 +177,9 @@ function GoalCard({ progress: g, onAdd, onWithdraw, onEdit, onOpen }: { progress
         {/* The goal's colour is picked for a progress bar, not for type — the
             lighter swatches fall to ~2:1 as text. It stays on the bar and the
             tile; the number reads in ink. */}
-        <span className="text-title-3 font-bold text-ink">
+        <span className="flex shrink-0 items-center gap-1.5 text-title-3 font-bold text-ink">
           {Math.round(g.percent)}%
+          <Pearl mood={goalPearlMood(g.pace, g.percent)} size={22} />
         </span>
       </div>
       <ProgressBar className="mt-2" height="h-3" value={g.percent} tone="custom" color={g.goal.color} label={`${g.goal.name}: ${Math.round(g.percent)}% saved`} />

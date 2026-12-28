@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils/cn";
 import { toast } from "@/stores/ui";
 import type { DashboardWidget, DashboardWidgetId } from "@/types/models";
 import { GroveScene } from "@/components/grove/grove-scene";
+import { MonthPanel } from "@/components/pearl/month-panel";
 import { PendingAutomationsWidget } from "./pending-automations";
 import { QuickComposer } from "./quick-composer";
 import { RemindersButton } from "./reminders";
@@ -79,6 +80,8 @@ export function Dashboard() {
         return <PendingAutomationsWidget key={id} />;
       case "safeToSpend":
         return <SafeToSpendHero key={id} message={message} compact={groveVisible} />;
+      case "month":
+        return <MonthPanel key={id} />;
       case "payday":
         return <PaydayWidget key={id} />;
       case "spending":

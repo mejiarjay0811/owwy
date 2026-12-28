@@ -337,6 +337,7 @@ export type DashboardWidgetId =
   | "grove"
   | "pending"
   | "safeToSpend"
+  | "month"
   | "payday"
   | "spending"
   | "accounts"

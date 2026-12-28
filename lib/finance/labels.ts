@@ -1,3 +1,4 @@
+import type { PearlMood } from "@/lib/pearl";
 import type { BudgetProgress, BudgetStatus } from "./budgets";
 import type { GoalPace } from "./goals";
 
@@ -25,3 +26,16 @@ export const GOAL_PACE_LABEL: Record<GoalPace, string> = {
   noDeadline: "No deadline",
   overdue: "Past target date",
 };
+
+/**
+ * Where the light stands on a goal's pearl. "Reached" is the only mood lit all
+ * the way round, so a finished goal is recognisable across a page of them
+ * without reading a single figure.
+ */
+export function goalPearlMood(pace: GoalPace, percent: number): PearlMood {
+  if (pace === "complete") return "whole";
+  if (percent <= 0) return "waiting";
+  if (pace === "overdue") return "low";
+  if (pace === "behind") return "even";
+  return "bright";
+}

@@ -289,7 +289,7 @@ export const settingsSchema = z.object({
   autoBackup: z.boolean(),
   dashboard: z.array(
     z.object({
-      id: z.enum(["grove", "pending", "safeToSpend", "payday", "spending", "accounts", "thisMonth", "upcoming", "budgets", "goals", "recent"]),
+      id: z.enum(["grove", "pending", "safeToSpend", "month", "payday", "spending", "accounts", "thisMonth", "upcoming", "budgets", "goals", "recent"]),
       visible: z.boolean(),
     }),
   ),

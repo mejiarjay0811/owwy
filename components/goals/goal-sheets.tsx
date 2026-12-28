@@ -4,8 +4,9 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, m } from "motion/react";
 import { useMemo, useState } from "react";
 import { OwwyMascot } from "@/components/owwy/owwy-mascot";
+import { GrowingPearl } from "@/components/pearl/pearl";
 import { Button } from "@/components/ui/button";
-import { Glyph, Money, ProgressBar, ProgressRing } from "@/components/ui/display";
+import { Glyph, Money, ProgressBar } from "@/components/ui/display";
 import { ColorPicker, IconPicker } from "@/components/ui/icon-picker";
 import { AmountInput, Field, Select, TextInput } from "@/components/ui/form";
 import { Sheet } from "@/components/ui/sheet";
@@ -292,14 +293,19 @@ export function GoalDetailSheet({ goal, onOpenChange, onAdd }: { goal: SavingsGo
     <Sheet open={Boolean(goal)} onOpenChange={onOpenChange} title={live?.goal.name ?? "Goal"} size="sm">
       {live ? (
         <div className="flex flex-col gap-5">
+          {/* A pearl grows a layer at a time inside the outline of the size
+              it will be when the goal is reached — Pearl's own goal screen,
+              rebuilt. The percentage stays in type beside it, because a ball
+              that is four fifths of the way there is not a readable figure. */}
           <div className="flex items-center gap-4">
-            <ProgressRing value={live.percent} size={96} stroke={9} color={live.goal.color} label={`${Math.round(live.percent)}% saved`}>
-              <span className="flex flex-col items-center leading-none">
-                <Glyph name={live.goal.emoji} className="size-6 text-ink-2" />
-                <span className="mt-1 text-callout font-extrabold">{Math.round(live.percent)}%</span>
-              </span>
-            </ProgressRing>
+            <span className="relative grid shrink-0 place-items-center text-ink" style={{ width: 96, height: 96 }}>
+              <GrowingPearl percent={live.percent} layers={history.filter((h) => h.amount > 0).length} size={88} label={`${live.goal.name}:`} />
+            </span>
             <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-caption font-semibold text-ink-3">
+                <Glyph name={live.goal.emoji} className="size-4" />
+                {Math.round(live.percent)}% saved
+              </p>
               <p className="text-title-2 font-extrabold tracking-tight">
                 <Money value={live.saved} />
               </p>

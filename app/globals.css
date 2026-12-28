@@ -58,7 +58,9 @@
   --positive: #19704b;
   --positive-soft: #def2e7;
   --negative: #c2412f;
-  --negative-soft: #fae3de;
+  /* Pale enough that --negative clears AA as 13px text on it: the "Over"
+     badge on /budgets/ sat at 4.18:1 against the old #fae3de. */
+  --negative-soft: #fdeeea;
   /* Text that sits *on* a status colour. It has to flip with the theme: in
      the dark theme these are pale, and white-on-pale measured 2.6:1 on the
      Reset button and the "saved" chip. */
@@ -97,6 +99,24 @@
 
   --owwy-body: #1f5a50;
   --owwy-body-dark: #163f39;
+
+  /*
+   * Nacre — the pearl's own colours, and the only ones a palette doesn't
+   * repaint. Mother-of-pearl splits white light into rose, blue and green
+   * wherever it is struck; that is a property of the shell, not of Owwy's
+   * branding, so the month line reads the same under every palette.
+   * Values follow Pearl's palette (MIT, Bryl Lim) — see lib/pearl.ts.
+   */
+  --nacre-rose: #e3a9b8;
+  --nacre-blue: #9db4e0;
+  --nacre-green: #9fcdb9;
+  /* Ink is light in a dark room. On a pale page it would glow like a smudge,
+     so the cool blue stands in for it in everything blurred; only the crisp
+     line keeps the graphite core. */
+  --pearl-core: #474a52;
+  --pearl-glow: #8fa8dc;
+  /* The unlit stretch of the line, well behind the pearl. */
+  --pearl-dim: rgba(21, 33, 31, 0.34);
 
   /* How much of the window the on-screen keyboard covers, kept up to date
      by hooks/use-keyboard-viewport. 0 whenever it is closed. */
@@ -177,6 +197,14 @@
   --hero-fill: rgba(255, 255, 255, 0.12);
   --hero-fill-strong: rgba(255, 255, 255, 0.2);
   --hero-line: rgba(255, 255, 255, 0.13);
+
+  /* Nacre lifts in a dark room, and ink becomes the light. */
+  --nacre-rose: #f0c2cd;
+  --nacre-blue: #b9cbf2;
+  --nacre-green: #bce3d3;
+  --pearl-core: #ffffff;
+  --pearl-glow: #ffffff;
+  --pearl-dim: rgba(238, 242, 239, 0.36);
 }
 
 @theme inline {
@@ -502,6 +530,21 @@
 .grove-tree {
   transform-origin: 50% 100%;
   animation: sway 7s ease-in-out infinite;
+}
+
+/*
+ * The pearl breathes. Its light drifts as if the room moved around it, which
+ * is what keeps a drawn ball from reading as a sticker. The drift is tiny on
+ * purpose: at 20px on the month line it should be felt and not watched.
+ */
+@keyframes pearl-breathe {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(0.9%, -1.1%); }
+  66% { transform: translate(-0.8%, 0.7%); }
+}
+
+.pearl-breathing {
+  animation: pearl-breathe 9s ease-in-out infinite;
 }
 
 .skeleton {

@@ -3,6 +3,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Page, PageHeader } from "@/components/layout/page";
+import { MonthPanel } from "@/components/pearl/month-panel";
 import { Card, Glyph, Money, OwwySays, SectionHeader } from "@/components/ui/display";
 import { AmountInput, Chip, Field, Segmented, Select, SwitchRow, TextInput } from "@/components/ui/form";
 import { useFinance } from "@/hooks/use-finance";
@@ -36,6 +37,8 @@ export default function SafeToSpendPage() {
               About <Money value={sts.perDay} whole className="font-semibold text-hero-ink" /> a day for {sts.daysLeft} day{sts.daysLeft > 1 ? "s" : ""}, until your next income on {formatShortDate(sts.nextIncomeDate, today)}.
             </p>
           </Card>
+
+          <MonthPanel heading={false} />
 
           <Card className="p-5">
             <SectionHeader title="How it's worked out" />
