@@ -185,7 +185,7 @@ function LedgerLine({ line, first }: { line: SafeToSpendLine; first: boolean }) 
 }
 
 function IncomeSettings() {
-  const { settings } = useFinance();
+  const { settings, currency } = useFinance();
   const income = settings.income;
   const setFrequency = (frequency: PayFrequency) =>
     void updateSettings({
@@ -209,28 +209,49 @@ function IncomeSettings() {
         )}
       </Field>
       {income.frequency === "monthly" || income.frequency === "semimonthly" ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-4">
+          {/* Paid twice a month is rarely paid the same twice — the month's
+              contributions come out of one cut-off and not the other — so
+              each payday carries its own figure. */}
           {(income.frequency === "monthly" ? [0] : [0, 1]).map((i) => (
-            <Field key={i} label={income.frequency === "monthly" ? "Payday" : i === 0 ? "First payday" : "Second payday"}>
-              {(props) => (
-                <Select
-                  {...props}
-                  value={String(income.paydays[i] ?? (i === 0 ? 15 : 31))}
-                  onChange={(e) => {
-                    const next = [...income.paydays];
-                    next[i] = Number(e.target.value);
-                    void updateSettings({ income: { paydays: next.slice(0, income.frequency === "monthly" ? 1 : 2) } });
-                  }}
-                >
-                  {Array.from({ length: 31 }, (_, d) => d + 1).map((d) => (
-                    <option key={d} value={d}>
-                      {d === 31 ? "Last day" : `Day ${d}`}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
+            <div key={i} className="rounded-2xl bg-surface-2 p-3.5">
+              <Field label={income.frequency === "monthly" ? "Payday" : i === 0 ? "First payday" : "Second payday"}>
+                {(props) => (
+                  <Select
+                    {...props}
+                    value={String(income.paydays[i] ?? (i === 0 ? 15 : 31))}
+                    onChange={(e) => {
+                      const next = [...income.paydays];
+                      next[i] = Number(e.target.value);
+                      void updateSettings({ income: { paydays: next.slice(0, income.frequency === "monthly" ? 1 : 2) } });
+                    }}
+                  >
+                    {Array.from({ length: 31 }, (_, d) => d + 1).map((d) => (
+                      <option key={d} value={d}>
+                        {d === 31 ? "Last day" : `Day ${d}`}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <AmountSetting
+                label="How much you usually get"
+                hint={i === 0 && income.frequency === "semimonthly" ? "Leave a cut-off empty and Owwy goes by your last payslip instead." : undefined}
+                value={income.amounts?.[i] ?? 0}
+                currency={currency}
+                onSave={(v) => {
+                  const next = [...(income.amounts ?? [])];
+                  next[i] = v;
+                  return updateSettings({ income: { amounts: next.slice(0, income.frequency === "monthly" ? 1 : 2) } });
+                }}
+              />
+            </div>
           ))}
+          {income.frequency === "semimonthly" && (income.amounts?.[0] || income.amounts?.[1]) ? (
+            <p className="text-callout text-ink-3">
+              <Money value={(income.amounts?.[0] ?? 0) + (income.amounts?.[1] ?? 0)} /> a month in all.
+            </p>
+          ) : null}
         </div>
       ) : income.frequency !== "irregular" ? (
         <Field label="A recent or upcoming payday">

@@ -34,7 +34,7 @@ export default function InsightsPage() {
     const previousSameSpan = isCurrent
       ? summarizePeriod(data.transactions, data.accounts, data.goals, monthStart(prevKey), `${prevKey}-${String(Math.min(dayNumber, daysInMonth(py, pm))).padStart(2, "0")}`)
       : previousFull;
-    const budgets = computeBudgetProgress(data.budgets, state.categories, current.byCategory, month, today);
+    const budgets = computeBudgetProgress(data.budgets, state.categories, { month: current.byCategory, ...current.byCategoryCutoff }, month, today);
     const [y, m] = month.split("-").map(Number);
     const daysElapsed = isCurrent ? dayNumber : daysInMonth(y, m);
     const insights = generateInsights({

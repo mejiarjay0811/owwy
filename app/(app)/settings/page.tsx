@@ -88,7 +88,7 @@ export default function SettingsPage() {
                   >
                     {CURRENCY_LIST.map((c) => (
                       <option key={c.code} value={c.code}>
-                        {c.flag} {c.symbol} {c.code} — {c.name}
+                        {c.symbol} {c.code} — {c.name}
                       </option>
                     ))}
                   </Select>

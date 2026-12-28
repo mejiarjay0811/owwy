@@ -48,7 +48,7 @@ export function PaydayWidget() {
       <p className="mt-2 truncate text-caption text-ink-2">
         {payday.expectedAmount ? (
           <>
-            {payday.basis === "automation" ? "Expecting " : "Usually "}
+            {payday.basis === "last-payday" ? "Usually " : "Expecting "}
             <Money value={payday.expectedAmount} compact={payday.expectedAmount >= 100_000_00} whole className="font-bold text-positive" />
           </>
         ) : (

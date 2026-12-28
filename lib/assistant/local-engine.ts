@@ -10,6 +10,7 @@ import { normalize } from "@/lib/finance/text";
 import { formatMoney, parseAmount } from "@/lib/money";
 import { createId } from "@/lib/utils/id";
 import type { ChatBlock, CurrencyCode, ID, ISODate, Minor, OwwyDataset, StagedTransaction, Transaction } from "@/types/models";
+import { currentBudgets } from "@/lib/finance/budgets";
 
 export interface AssistantContext {
   data: OwwyDataset;
@@ -477,7 +478,7 @@ function bills(h: Helpers): AssistantReply {
 }
 
 function budgets(h: Helpers): AssistantReply {
-  const list = h.state.budgetProgress.filter((b) => !b.budget.paused);
+  const list = currentBudgets(h.state.budgetProgress, h.state.today).filter((b) => !b.budget.paused);
   const blocks: ChatBlock[] = [
     query(`Budgets · ${monthName(h.state.month)}`, ["FROM budgets JOIN spending", `WHERE month = '${h.state.month}'`, "ORDER BY used DESC"], ["category", "spent", "budget", "used"], list.map((b) => [b.category?.name ?? "—", toMajorString(b.spent, h.currency), toMajorString(b.budget.amount, h.currency), `${Math.round(b.percent)}%`])),
   ];

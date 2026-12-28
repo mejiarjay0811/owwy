@@ -120,10 +120,22 @@ export interface Transaction {
 
 export type BudgetMonth = MonthKey;
 
+/**
+ * What stretch of the month a budget covers.
+ *
+ * `month` is the whole thing. `first` and `second` are the two cut-offs a
+ * semi-monthly pay cycle splits the month into — the 1st to the 15th, and
+ * the 16th to the last day. A category is budgeted one way or the other,
+ * never both, so the two never double-count.
+ */
+export type BudgetPeriod = "month" | "first" | "second";
+
 export interface Budget {
   id: ID;
   categoryId: ID;
   month: BudgetMonth;
+  /** Which stretch of `month` this limit covers. */
+  period: BudgetPeriod;
   amount: Minor;
   paused: boolean;
   /**
@@ -371,6 +383,14 @@ export interface IncomeSchedule {
   frequency: PayFrequency;
   /** Days of month for monthly (1 value) or semimonthly (2 values). 31 = last day. */
   paydays: number[];
+  /**
+   * What you expect on each of those paydays, in the same order.
+   *
+   * Semi-monthly pay is rarely split evenly — contributions and tax land on
+   * one cut-off and not the other — so each payday carries its own figure.
+   * Leave an entry at 0 when you'd rather Owwy went by your last payslip.
+   */
+  amounts?: Minor[];
   /** Reference payday for weekly/biweekly schedules. */
   anchorDate?: ISODate;
 }

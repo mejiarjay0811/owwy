@@ -8,7 +8,7 @@ import { AccountCard } from "@/components/accounts/account-card";
 import { Splash } from "@/components/layout/app-shell";
 import { OwwyMascot } from "@/components/owwy/owwy-mascot";
 import { Button } from "@/components/ui/button";
-import { Glyph } from "@/components/ui/display";
+import { CurrencyTile, Glyph } from "@/components/ui/display";
 import { AmountInput, Chip, Field, TextInput } from "@/components/ui/form";
 import { useFinanceStatus, useOptionalFinance } from "@/hooks/use-finance";
 import { ACCOUNT_TYPES } from "@/lib/defaults/card-styles";
@@ -172,7 +172,7 @@ export function Onboarding() {
                   <div className="grid grid-cols-2 gap-2">
                     {CURRENCY_LIST.map((c) => (
                       <OptionCard key={c.code} selected={currency === c.code} onClick={() => setCurrency(c.code)}>
-                        <span className="text-[22px]" aria-hidden>{c.flag}</span>
+                        <CurrencyTile code={c.code} size="sm" />
                         <span className="min-w-0 text-left">
                           <span className="block font-bold">
                             {c.symbol} {c.code}

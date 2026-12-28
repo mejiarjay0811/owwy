@@ -1,6 +1,7 @@
 import { isBetween, monthEnd, monthStart } from "@/lib/dates";
 import type { Account, ID, ISODate, Minor, MonthKey, SavingsGoal, Transaction } from "@/types/models";
 import { isSavingsAccount } from "./balances";
+import { cutoffOf } from "./cutoff";
 
 export interface PeriodSummary {
   from: ISODate;
@@ -13,6 +14,12 @@ export interface PeriodSummary {
   net: Minor;
   /** Spending per expense category. */
   byCategory: Map<ID, Minor>;
+  /**
+   * The same, split by cut-off, for categories budgeted per half-month.
+   * Built in the one pass the rest of this summary already makes, so a
+   * budget page that needs it costs nothing extra.
+   */
+  byCategoryCutoff: { first: Map<ID, Minor>; second: Map<ID, Minor> };
   /** Income per income category. */
   incomeByCategory: Map<ID, Minor>;
   /** Spending per day. */
@@ -62,6 +69,7 @@ export function summarizePeriod(
     saved: 0,
     net: 0,
     byCategory: new Map(),
+    byCategoryCutoff: { first: new Map(), second: new Map() },
     incomeByCategory: new Map(),
     byDay: new Map(),
     expenseCount: 0,
@@ -78,6 +86,8 @@ export function summarizePeriod(
       summary.expenseCount++;
       const cat = tx.categoryId ?? "uncategorized";
       summary.byCategory.set(cat, (summary.byCategory.get(cat) ?? 0) + tx.amount);
+      const half = summary.byCategoryCutoff[cutoffOf(tx.date)];
+      half.set(cat, (half.get(cat) ?? 0) + tx.amount);
       summary.byDay.set(tx.date, (summary.byDay.get(tx.date) ?? 0) + tx.amount);
     } else if (tx.type === "income") {
       summary.income += tx.amount;

@@ -9,7 +9,7 @@ import { getDB, loadDataset, OwwyDB, setDB } from "@/lib/storage/db";
 import { withDefaults } from "@/lib/storage/repositories/settings";
 import { createAccount, deleteAccount, restoreDeletedAccount } from "@/lib/storage/repositories/accounts";
 import { createBill, payBill, undoBillPayment } from "@/lib/storage/repositories/bills";
-import { setBudget, copyBudgetsFromPreviousMonth } from "@/lib/storage/repositories/budgets";
+import { setBudget, setCategoryBudget, setBudgetPaused, deleteBudget, restoreBudget, copyBudgetsFromPreviousMonth } from "@/lib/storage/repositories/budgets";
 import { createDebt, recordDebtPayment } from "@/lib/storage/repositories/debts";
 import { contributeToGoal, createGoal } from "@/lib/storage/repositories/goals";
 import { confirmAutomation, createRecurring, runRecurringRules, skipAutomation } from "@/lib/storage/repositories/recurring";
@@ -184,6 +184,35 @@ describe("recurring and budgets", () => {
     expect((await state()).balances.get(wallet.id)).toBe(P(30000));
   });
 
+  it("moves a category between a monthly limit and one per cut-off, never both", async () => {
+    await setCategoryBudget("cat_food", "2026-09", { kind: "month", amount: P(5000) }, "Eating out");
+    expect((await getDB().budgets.toArray()).map((b) => [b.period, b.amount])).toEqual([["month", P(5000)]]);
+
+    // Switching to cut-offs must take the monthly row away: two budgets
+    // covering the same days would be counted twice in every total.
+    await setCategoryBudget("cat_food", "2026-09", { kind: "cutoff", first: P(2000), second: P(3000) });
+    const perCutoff = (await getDB().budgets.toArray()).sort((a, b) => a.period.localeCompare(b.period));
+    expect(perCutoff.map((b) => [b.period, b.amount])).toEqual([["first", P(2000)], ["second", P(3000)]]);
+    // And the label survives the move.
+    expect(perCutoff[0].label).toBe("Eating out");
+
+    await setCategoryBudget("cat_food", "2026-09", { kind: "month", amount: P(5500) });
+    expect((await getDB().budgets.toArray()).map((b) => [b.period, b.amount])).toEqual([["month", P(5500)]]);
+  });
+
+  it("pauses and deletes a category's cut-offs together", async () => {
+    await setCategoryBudget("cat_food", "2026-09", { kind: "cutoff", first: P(2000), second: P(3000) });
+    const [one] = await getDB().budgets.toArray();
+    await setBudgetPaused(one.id, true);
+    expect((await getDB().budgets.toArray()).every((b) => b.paused)).toBe(true);
+
+    const removed = await deleteBudget(one.id);
+    expect(removed).toHaveLength(2);
+    expect(await getDB().budgets.count()).toBe(0);
+    await restoreBudget(removed);
+    expect(await getDB().budgets.count()).toBe(2);
+  });
+
   it("copies last month's budgets", async () => {
     await setBudget("cat_food", "2026-08", P(5000));
     await setBudget("cat_transport", "2026-08", P(3000));
@@ -274,8 +303,9 @@ describe("backup, demo and security", () => {
     expect(s.balances.get("acc_demo_main")).toBe(P(8450));
     expect(s.balances.get("acc_demo_savings")).toBe(P(25000));
     expect(s.totals.owed).toBe(P(4820));
-    expect(s.thisMonth.income).toBe(P(30000));
-    expect(s.safeToSpend.nextIncomeDate).toBe("2026-10-01");
+    // Paid twice a month: the 1st has landed by the 14th, the 16th has not.
+    expect(s.thisMonth.income).toBe(P(14000));
+    expect(s.safeToSpend.nextIncomeDate).toBe("2026-09-16");
     expect(s.upcomingBills[0].bill.name).toBe("Electricity");
     // Recurring rules must not re-post demo history.
     expect(s.transactions.length).toBe(demo.transactions.length);

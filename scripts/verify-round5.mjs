@@ -161,7 +161,7 @@ const openArchived = async (page, settle, label) => {
   await context.close();
 }
 
-/* ===================================== 3: one budget per category, ever */
+/* ======================= 3: one budget per category per stretch of month */
 {
   const { page, context, settle } = await phone();
   await go(page, settle, "/budgets/");
@@ -174,10 +174,20 @@ const openArchived = async (page, settle, label) => {
       const q = db.transaction("budgets", "readonly").objectStore("budgets").getAll();
       q.onsuccess = () => res(q.result);
     });
-    const keys = all.map((b) => `${b.month}|${b.categoryId}`);
-    return { total: all.length, unique: new Set(keys).size };
+    // A category may be budgeted per cut-off, which is two rows for one
+    // month. What must never happen is two budgets covering the same days:
+    // either one monthly limit, or one per cut-off, never a mix.
+    const keys = all.map((b) => `${b.month}|${b.categoryId}|${b.period ?? "month"}`);
+    const modes = new Map();
+    for (const b of all) {
+      const key = `${b.month}|${b.categoryId}`;
+      const mode = (b.period ?? "month") === "month" ? "month" : "cutoff";
+      modes.set(key, modes.has(key) && modes.get(key) !== mode ? "mixed" : mode);
+    }
+    return { total: all.length, unique: new Set(keys).size, mixed: [...modes.values()].filter((m) => m === "mixed").length, perCutoff: [...modes.values()].filter((m) => m === "cutoff").length };
   });
-  check(existing.total === existing.unique, "no category has two budgets in a month", `${existing.total} budgets, ${existing.unique} distinct`);
+  check(existing.total === existing.unique, "no two budgets cover the same days", `${existing.total} budgets, ${existing.unique} distinct`);
+  check(existing.mixed === 0, "and no category is budgeted monthly and per cut-off at once", `${existing.perCutoff} budgeted per cut-off`);
 
   await tap(page, "Budget");
   await settle(1300);
@@ -205,7 +215,7 @@ const openArchived = async (page, settle, label) => {
   await settle(800);
   const warned = await page.evaluate((sel) => {
     const text = document.querySelector(sel)?.textContent ?? "";
-    const m = text.match(/already has a [^.]+\./);
+    const m = text.match(/is already budgeted[^.]+\./);
     const button = [...document.querySelector(sel).querySelectorAll("button")].map((b) => b.textContent.trim()).find((t) => /budget$/.test(t));
     return { notice: m?.[0] ?? null, button };
   }, SHEET);
@@ -224,7 +234,7 @@ const openArchived = async (page, settle, label) => {
       const q = db.transaction("budgets", "readonly").objectStore("budgets").getAll();
       q.onsuccess = () => res(q.result);
     });
-    return { total: all.length, unique: new Set(all.map((b) => `${b.month}|${b.categoryId}`)).size };
+    return { total: all.length, unique: new Set(all.map((b) => `${b.month}|${b.categoryId}|${b.period ?? "month"}`)).size };
   });
   check(afterSave.total === afterSave.unique && afterSave.total === existing.total, "saving changes the one that was there", `${afterSave.total} budgets`);
   await context.close();

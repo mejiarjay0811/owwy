@@ -12,6 +12,7 @@ import { useFinance } from "@/hooks/use-finance";
 import { addDays, formatShortDate, isValidISODate } from "@/lib/dates";
 import { ACCOUNT_TYPES, getCardStyle } from "@/lib/defaults/card-styles";
 import { FALLBACK_EXPENSE_CATEGORY_ID, FALLBACK_INCOME_CATEGORY_ID } from "@/lib/defaults/categories";
+import { cutoffOf } from "@/lib/finance/cutoff";
 import { parseSmartInput, type SmartInputResult } from "@/lib/finance/smart-input";
 import { formatMoney, minorToInput, parseAmount, toMinor } from "@/lib/money";
 import { minorFactor } from "@/lib/money/currency";
@@ -222,7 +223,7 @@ function TransactionForm({ editing, preset, onDone }: { editing?: Transaction; p
     setErrors((e) => ({ ...e, [field]: undefined }));
   };
 
-  const categories = useMemo(() => rankCategories(state.categories, data.transactions, draft.type === "income" ? "income" : "expense", today), [state.categories, data.transactions, draft.type, today]);
+  const categories = useMemo(() => rankCategories(state.categories, state.transactions, draft.type === "income" ? "income" : "expense", today), [state.categories, state.transactions, draft.type, today]);
   const visibleCategories = showAllCategories ? categories : categories.slice(0, 8);
   const selectedHidden = draft.categoryId && !visibleCategories.some((c) => c.id === draft.categoryId) ? categories.find((c) => c.id === draft.categoryId) : undefined;
   // "Other" on its own tells you nothing six months later, so choosing it asks
@@ -815,12 +816,20 @@ function AccountPicker({ label, value, onChange, error, exclude, landing }: { la
   );
 }
 
-/** Most-used categories first (last 90 days), then the default order. */
-function rankCategories(categories: Category[], transactions: Transaction[], kind: "expense" | "income", today: ISODate): Category[] {
+/**
+ * Most-used categories first (last 90 days), then the default order.
+ *
+ * `transactions` arrives newest first, so the walk stops at the edge of the
+ * window instead of reading a decade of history to count a quarter of it —
+ * which someone with years of logging was paying for every time the sheet
+ * opened, and again each time they switched between expense and income.
+ */
+function rankCategories(categories: Category[], transactions: readonly Transaction[], kind: "expense" | "income", today: ISODate): Category[] {
   const since = addDays(today, -90);
   const counts = new Map<ID, number>();
   for (const tx of transactions) {
-    if (tx.date >= since && tx.categoryId) counts.set(tx.categoryId, (counts.get(tx.categoryId) ?? 0) + 1);
+    if (tx.date < since) break;
+    if (tx.categoryId) counts.set(tx.categoryId, (counts.get(tx.categoryId) ?? 0) + 1);
   }
   return categories
     .filter((c) => c.kind === kind && !c.archived)
@@ -836,7 +845,11 @@ function successMessage(type: TransactionType, amount: string, category?: string
 /** A gentle heads-up when an expense pushes a budget near or over its limit. */
 function budgetNote(state: ReturnType<typeof useFinance>["state"], tx: Transaction, fmt: (n: number) => string): string | undefined {
   if (tx.type !== "expense" || !tx.categoryId || tx.date.slice(0, 7) !== state.month) return undefined;
-  const progress = state.budgetProgress.find((b) => b.budget.categoryId === tx.categoryId && !b.budget.paused);
+  // A category budgeted per cut-off has a row for each half of the month, so
+  // the one that matters is the one covering the day this was spent on.
+  const period = cutoffOf(tx.date);
+  const forCategory = state.budgetProgress.filter((b) => b.budget.categoryId === tx.categoryId && !b.budget.paused);
+  const progress = forCategory.find((b) => b.budget.period === period) ?? forCategory.find((b) => b.budget.period === "month");
   if (!progress) return undefined;
   const spent = progress.spent + tx.amount;
   const percent = (spent / progress.budget.amount) * 100;

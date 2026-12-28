@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/icons/favicon.svg", type: "image/svg+xml" },
+      // Browsers ask for /favicon.ico whether or not it is declared, so the
+      // file exists to answer them. Built by scripts/make-favicon.mjs.
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],

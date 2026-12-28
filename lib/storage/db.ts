@@ -100,6 +100,19 @@ export class OwwyDB extends Dexie {
     this.version(4).stores({
       trips: "id, status, startedAt",
     });
+    this.version(5)
+      .stores({
+        budgets: "id, month, categoryId, [month+categoryId], [month+categoryId+period]",
+      })
+      .upgrade(async (tx) => {
+        // Every budget made before cut-offs existed covered the whole month.
+        await tx
+          .table("budgets")
+          .toCollection()
+          .modify((budget: Partial<Budget>) => {
+            if (!budget.period) budget.period = "month";
+          });
+      });
   }
 
   /** Financial data: backed up, exported, and replaced on restore. */

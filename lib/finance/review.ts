@@ -57,7 +57,7 @@ export function buildMonthlyReview(
       .sort((a, b) => b.diff - a.diff)[0] ?? null;
 
   const budgetsForMonth: Budget[] = data.budgets.filter((b) => b.month === month && !b.paused);
-  const progress = computeBudgetProgress(budgetsForMonth, data.categories, current.byCategory, month, today);
+  const progress = computeBudgetProgress(budgetsForMonth, data.categories, { month: current.byCategory, ...current.byCategoryCutoff }, month, today);
   const budgets = {
     total: progress.length,
     within: progress.filter((p) => p.spent <= p.budget.amount).length,

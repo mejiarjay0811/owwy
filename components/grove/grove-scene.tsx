@@ -17,6 +17,7 @@ import { updateSettings } from "@/lib/storage/repositories/settings";
 import { cn } from "@/lib/utils/cn";
 import { useUI } from "@/stores/ui";
 import type { Category, ID, ISODate, Transaction } from "@/types/models";
+import { currentBudgets } from "@/lib/finance/budgets";
 
 const MAX_TREES = 6;
 const MAX_DAYS_BACK = 180;
@@ -430,7 +431,7 @@ function FireflyCard({ tx, onClose }: { tx?: Transaction; onClose: () => void })
 function TreeCard({ tree, month, onClose }: { tree?: TreeModel; month: string; onClose: () => void }) {
   const { state } = useFinance();
   if (!tree) return null;
-  const budget = month === state.month ? state.budgetProgress.find((b) => b.budget.categoryId === tree.category.id && !b.budget.paused) : undefined;
+  const budget = month === state.month ? currentBudgets(state.budgetProgress, state.today).find((b) => b.budget.categoryId === tree.category.id && !b.budget.paused) : undefined;
   return (
     <m.div
       initial={{ opacity: 0, y: 10, scale: 0.96 }}

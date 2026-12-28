@@ -15,6 +15,7 @@ import { budgetTone, budgetStatusText } from "@/lib/finance/labels";
 import { cn } from "@/lib/utils/cn";
 import { useUI } from "@/stores/ui";
 import type { Account } from "@/types/models";
+import { currentBudgets } from "@/lib/finance/budgets";
 
 /* ---------------------------------------------------------------- Your money */
 
@@ -138,8 +139,12 @@ function MonthStat({ label, value, tone }: { label: string; value: number; tone?
 /* ---------------------------------------------------------------- Budgets */
 
 export function BudgetsWidget() {
-  const { state } = useFinance();
-  const active = state.budgetProgress.filter((b) => !b.budget.paused).slice(0, 3);
+  const { state, today } = useFinance();
+  // Today's limit for each category, not both halves of a cut-off budget:
+  // the other one stopped moving when its cut-off ended.
+  const active = currentBudgets(state.budgetProgress, today)
+    .filter((b) => !b.budget.paused)
+    .slice(0, 3);
 
   return (
     <Card as="section" aria-labelledby="budgets-title" className="p-5">
@@ -155,7 +160,7 @@ export function BudgetsWidget() {
                   <Money value={b.spent} className="font-semibold text-ink" /> / <Money value={b.budget.amount} />
                 </span>
               </div>
-              <ProgressBar value={b.percent} tone={budgetTone(b.status)} marker={b.monthElapsed} label={`${b.category?.name} budget used`} />
+              <ProgressBar value={b.percent} tone={budgetTone(b.status)} marker={b.elapsed} label={`${b.category?.name} budget used`} />
               <p className={cn("mt-1 text-caption", b.status === "over" ? "font-semibold text-negative" : b.status === "near" || b.status === "watch" ? "text-warning" : "text-ink-3")}>
                 {budgetStatusText(b)}
               </p>

@@ -85,14 +85,16 @@ describe("monthly summary", () => {
 });
 
 describe("budgets", () => {
-  const budget = (categoryId: string, amount: number, month = "2026-09"): Budget => ({
-    id: `b_${categoryId}_${month}`,
+  const budget = (categoryId: string, amount: number, month = "2026-09", period: Budget["period"] = "month"): Budget => ({
+    id: `b_${categoryId}_${month}_${period}`,
     categoryId,
     month,
+    period,
     amount: P(amount),
     paused: false,
     createdAt: 0,
   });
+  const spendingOf = (month: Map<string, number>, first = new Map<string, number>(), second = new Map<string, number>()) => ({ month, first, second });
 
   it("judges status by usage and month pace", () => {
     expect(budgetStatus(128, 50)).toBe("over");
@@ -109,7 +111,7 @@ describe("budgets", () => {
     const progress = computeBudgetProgress(
       [budget("cat_food", 5000), budget("cat_shopping", 2500), budget("cat_food", 9999, "2026-08")],
       DEFAULT_CATEGORIES,
-      spending,
+      spendingOf(spending),
       "2026-09",
       "2026-09-15",
     );

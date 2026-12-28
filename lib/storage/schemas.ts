@@ -88,6 +88,9 @@ export const budgetSchema = z.object({
   id,
   categoryId: id,
   month: monthKey,
+  // Added in schema v5. A budget saved before it covers the whole month,
+  // which is the only thing budgets could do then.
+  period: z.enum(["month", "first", "second"]).default("month"),
   amount: positiveMinor,
   paused: z.boolean(),
   // Added after v4; budgets saved before this simply have none.
@@ -255,6 +258,8 @@ export const settingsSchema = z.object({
   income: z.object({
     frequency: z.enum(["monthly", "semimonthly", "biweekly", "weekly", "irregular"]),
     paydays: z.array(z.number().int().min(1).max(31)).max(2),
+    // What you expect on each payday, in the same order. Added in schema v5.
+    amounts: z.array(minor.nonnegative()).max(2).optional(),
     anchorDate: isoDate.optional(),
   }),
   safeToSpend: z.object({

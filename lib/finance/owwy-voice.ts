@@ -4,6 +4,7 @@ import type { BillOccurrence } from "./bills";
 import type { BudgetProgress } from "./budgets";
 import type { GoalProgress } from "./goals";
 import type { SafeToSpendResult } from "./safe-to-spend";
+import { currentBudgets } from "./budgets";
 
 export type OwwyMood = "happy" | "thinking" | "celebrating" | "concerned" | "sleeping" | "encouraging" | "neutral";
 
@@ -54,7 +55,9 @@ export function pickOwwyMessage(input: OwwyVoiceInput): OwwyMessage {
     return { mood: "concerned", text: `${overdue.bill.name} is overdue. Mark it paid once it's settled.`, href: "/bills" };
   }
 
-  const over = input.budgets.find((b) => !b.budget.paused && b.status === "over" && b.category);
+  // Only a cut-off you are actually in: being over in the first half is
+  // not news on the 28th.
+  const over = currentBudgets(input.budgets, input.today).find((b) => !b.budget.paused && b.status === "over" && b.category);
   if (over?.category) {
     return { mood: "concerned", text: `Hey, let's take another look at your ${over.category.name.toLowerCase()} budget.`, href: "/budgets" };
   }

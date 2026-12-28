@@ -13,6 +13,8 @@ Owwy is a private, offline-first budget companion. It tells you where your money
 | **Ask Owwy** | `lunch 250 and grab home 120, gcash` becomes two staged entries to save. `Where did my money go last month?` runs a query on your data and **shows its work** ("Ran a query · 10 rows"). On-device by default; optional AI with your own key, from whichever service you prefer — or a model running on your own machine. Twelve starter questions, all answered on the device. |
 | **Safe to Spend** | Spendable balances − bills − debt minimums − savings plan − goal money − minimum balance − cushion, until your next income. Every line explained. |
 | **The month, as one line** | What's left of this month's everyday money, what today's share of it is, and the month so far drawn as one falling line against an even pace — with a lit pearl riding it. Drag along the line, or step it with the arrow keys, to read any day. It runs against your budgets when you've set them and against Safe to Spend when you haven't, and says which. |
+| **Budgets by cut-off** | Pay arrives twice a month here, so a limit often belongs to a cut-off rather than to the month. Every budget chooses: the whole month, or one amount for the 1st–15th and another for the 16th–end — because the two are rarely the same once the month's contributions come out of one of them. Budgets opens on the cut-off you're in; the month as a whole is one tap away, where the two halves add up into a single row. |
+| **Pay that differs per cut-off** | Each payday carries its own expected figure, so the payday countdown names what's actually coming on the 16th rather than an average. |
 | **Can I afford it?** | Comfortable / Think about it / Not recommended, with before → after figures. A budgeting calculation, never advice. |
 | **Automations** | Salary, "to savings every 1st", rent — logged without being asked, or set to ask first. |
 | **At a glance** | Payday countdown, a spending pulse (today / week / month with a 7-bar trend), and Upcoming money split into *going out* and *coming in* with "3 days left" badges. A reminders bell gathers bills due, overdue items, automations waiting for you, over-budget categories and ready reviews. |
@@ -123,7 +125,7 @@ Icon master: `public/icons/app-icon-1024.png` (regenerate with `npm run icons`).
 
 ## Testing
 
-`npm test` runs Vitest: money & dates, balances, summaries, budgets, bills, goals, debts, net worth, income schedules, recurring catch-up, Safe to Spend, affordability, smart input, multi-transaction splitting, search, the Ask engine, AI tool execution, interest, trends/projection, multi-currency conversion, receivables, CSV import, payday, spending series, reminders, month-end forecast, the amount calculator, receipt parsing (totals vs. subtotal/VAT/cash/change/"total items"/"total savings", quantities beside prices, dates, merchants — including a regression case built from real OCR output for a photographed receipt) and receipt categorization, price-tag reading, shopping-trip budgets, bill splitting, installment schedules, logging streaks, theme-by-clock, every palette's contrast in both themes, the keyboard's viewport arithmetic, the month line's arithmetic (pool, today's share, the even plan, leap Februarys, months already past), the pearl's shading and moods, and IndexedDB integration (bill payments, goal transfers, automations, backups, encryption, demo data).
+`npm test` runs Vitest: money & dates, balances, summaries, budgets, bills, goals, debts, net worth, income schedules, recurring catch-up, Safe to Spend, affordability, smart input, multi-transaction splitting, search, the Ask engine, AI tool execution, interest, trends/projection, multi-currency conversion, receivables, CSV import, payday, spending series, reminders, month-end forecast, the amount calculator, receipt parsing (totals vs. subtotal/VAT/cash/change/"total items"/"total savings", quantities beside prices, dates, merchants — including a regression case built from real OCR output for a photographed receipt) and receipt categorization, price-tag reading, shopping-trip budgets, bill splitting, installment schedules, logging streaks, theme-by-clock, every palette's contrast in both themes, the keyboard's viewport arithmetic, the month line's arithmetic (pool, today's share, the even plan, leap Februarys, months already past), the pearl's shading and moods, cutting the month in two (boundaries, short Februarys, pace within a half, spending split by half, pay per payday), and IndexedDB integration (bill payments, goal transfers, automations, backups, encryption, demo data).
 
 ## Standing on other people's work
 
@@ -134,6 +136,23 @@ Icon master: `public/icons/app-icon-1024.png` (regenerate with `npm run icons`).
 - **A savings goal that grows a layer at a time**, inside the outline of the size it will be when it's reached.
 
 What is *not* taken: Pearl's black-and-white ground, its Hanken Grotesk type, its layouts, and its mascot's job. Owwy keeps its own paper, its own typefaces and its own owl — the pearl is an instrument here, not a character, and it only ever appears where it is reporting something. The Nacre palette is named after the material, not copied from Pearl's.
+
+## How fast it is
+
+`node scripts/perf.mjs` measures the app with the CPU throttled to roughly a
+mid-range Android, which is the machine most of its users have. `--rows=N`
+seeds that many extra transactions first, and `--cpu=N` changes the throttle.
+
+With a normal amount of data — up to about 5,000 transactions, which is three
+years of daily logging — everything is inside budget at a 6× throttle: first
+paint under 300ms, a usable screen in 2.4s, no long tasks at all, moving
+between screens in 300–600ms, and a 30 MB heap.
+
+Past that it starts to show. At 20,000 transactions the first screen takes
+4.5s, of which 0.7s is reading IndexedDB and the rest is deriving state —
+every balance, summary and trend is computed from the full history on every
+launch, which is what keeps the figures honest and what will eventually need
+caching. It stays usable; it stops being quick.
 
 ## Honest limits
 

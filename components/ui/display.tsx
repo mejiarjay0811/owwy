@@ -5,7 +5,7 @@ import Link from "@/components/ui/app-link";
 import { createElement, useEffect, useRef, useState } from "react";
 import { useOptionalFinance } from "@/hooks/use-finance";
 import { iconFor } from "@/lib/icons";
-import { formatMoney, type FormatMoneyOptions } from "@/lib/money";
+import { formatMoney, getCurrency, type FormatMoneyOptions } from "@/lib/money";
 import { cn } from "@/lib/utils/cn";
 import type { CurrencyCode, Minor } from "@/types/models";
 import { OwwyMascot, type OwwyMood } from "../owwy/owwy-mascot";
@@ -256,6 +256,29 @@ export function Badge({ tone = "neutral", children, className, icon }: { tone?: 
  * `name` is whatever was stored — an icon id, or an emoji from before there
  * were icons. `iconFor` resolves either, so no data had to be migrated.
  */
+/**
+ * A currency's own symbol, in the tile shape every other icon uses.
+ *
+ * Flags used to sit here. They were the only emoji left in the app, and the
+ * worst kind: a pair of regional-indicator letters that Windows draws as the
+ * letters themselves, and that no two platforms draw alike. ₱ is drawn by the
+ * same typeface as the amounts it stands next to.
+ */
+export function CurrencyTile({ code, size = "md", className }: { code: CurrencyCode; size?: "sm" | "md"; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-xl bg-surface-2 font-bold text-ink-2 tabular-nums",
+        size === "sm" ? "size-9 text-callout" : "size-11 text-body",
+        className,
+      )}
+      aria-hidden
+    >
+      {getCurrency(code).symbol}
+    </span>
+  );
+}
+
 export function IconTile({ name, color, size = "md", className }: { name: string; color?: string; size?: "sm" | "md" | "lg"; className?: string }) {
   return (
     <span

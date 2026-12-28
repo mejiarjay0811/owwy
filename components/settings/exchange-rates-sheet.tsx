@@ -3,7 +3,7 @@
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/display";
+import { Badge, CurrencyTile } from "@/components/ui/display";
 import { Sheet } from "@/components/ui/sheet";
 import { useFinance } from "@/hooks/use-finance";
 import { formatShortDate, today as localToday } from "@/lib/dates";
@@ -65,9 +65,7 @@ function RatesForm({ onDone }: { onDone: () => void }) {
           const value = draft[c.code] ?? "";
           return (
             <li key={c.code} className="flex items-center gap-3 py-3">
-              <span className="text-[22px]" aria-hidden>
-                {c.flag}
-              </span>
+              <CurrencyTile code={c.code} size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 font-semibold">
                   1 {c.code}

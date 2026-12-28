@@ -11,7 +11,8 @@ import { LockGate } from "./lock-screen";
 import { BottomNav, Sidebar } from "./navigation";
 
 // The transaction sheet is heavy and only needed on demand.
-const TransactionSheet = dynamic(() => import("@/components/transactions/transaction-sheet").then((m) => m.TransactionSheet), { ssr: false });
+const loadTransactionSheet = () => import("@/components/transactions/transaction-sheet");
+const TransactionSheet = dynamic(() => loadTransactionSheet().then((m) => m.TransactionSheet), { ssr: false });
 const ReminderSync = dynamic(() => import("@/components/bills/reminder-sync").then((m) => m.ReminderSync), { ssr: false });
 const WelcomeTour = dynamic(() => import("@/components/onboarding/welcome-tour").then((m) => m.WelcomeTour), { ssr: false });
 
@@ -32,6 +33,23 @@ function ReadyShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!settings.onboarded) router.replace("/welcome/");
   }, [settings.onboarded, router]);
+
+  /**
+   * Fetch the add sheet before it is asked for.
+   *
+   * Splitting it out keeps it off the critical path, but logging an expense
+   * is the thing people open Owwy to do, and on a cheap phone the very first
+   * tap of + was paying half a second to download and parse the chunk. This
+   * puts that work in the gap after the app settles, so the first tap is as
+   * quick as the second. An idle callback, not a timer: nothing here is
+   * allowed to compete with the screen still rendering.
+   */
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => void loadTransactionSheet(), { timeout: 4000 });
+    return () => cancel(handle as number);
+  }, []);
 
   // Desktop shortcut: N adds a transaction.
   useEffect(() => {

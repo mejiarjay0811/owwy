@@ -16,7 +16,7 @@ export function budgetStatusText(b: BudgetProgress): string {
   if (b.status === "over") return `${pct}% used — over budget`;
   if (b.status === "near") return `${pct}% used — almost at the limit`;
   if (b.status === "watch") return `${pct}% used, ahead of the month`;
-  return b.monthElapsed >= 100 ? `${pct}% used` : `${pct}% used · on pace`;
+  return b.elapsed >= 100 ? `${pct}% used` : `${pct}% used · on pace`;
 }
 
 export const GOAL_PACE_LABEL: Record<GoalPace, string> = {

@@ -190,7 +190,7 @@ function AccountForm({ account, onDone, defaultType }: { account?: Account; onDo
           <Select {...props} value={code} onChange={(e) => setAccountCurrencyCode(e.target.value as CurrencyCode)}>
             {CURRENCY_LIST.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.flag} {c.code} · {c.name}
+                {c.symbol} {c.code} · {c.name}
                 {c.code === currency ? " (main)" : ""}
               </option>
             ))}

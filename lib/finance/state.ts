@@ -81,7 +81,7 @@ export function computeFinanceState(data: OwwyDataset, today: ISODate): FinanceS
   const sameDay = Math.min(Number(today.slice(8, 10)), daysInMonth(ly, lm));
   const lastMonthToDate = summarizePeriod(baseTx, accounts, data.goals, monthStart(lastMonthKey), `${lastMonthKey}-${String(sameDay).padStart(2, "0")}`);
 
-  const budgetProgress = computeBudgetProgress(data.budgets, categories, thisMonth.byCategory, month, today);
+  const budgetProgress = computeBudgetProgress(data.budgets, categories, { month: thisMonth.byCategory, ...thisMonth.byCategoryCutoff }, month, today);
   // Goals and debts live in main-currency accounts, so their own amounts are used as-is.
   const goalProgress = data.goals
     .filter((g) => !g.archived)

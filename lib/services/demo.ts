@@ -144,7 +144,10 @@ export function buildDemoDataset(today: ISODate): DemoDataset {
     const isPast = date < today;
     const isCurrentMonth = monthKey(date) === month;
 
-    if (d === 1) add({ type: "income", amount: P(30000), accountId: "acc_demo_main", categoryId: "cat_salary", date, note: "Salary", recurringId: "rec_demo_salary" });
+    // Paid twice a month, and not the same twice: the second cut-off carries
+    // the bigger share because the month's contributions come out of the first.
+    if (d === 1) add({ type: "income", amount: P(14000), accountId: "acc_demo_main", categoryId: "cat_salary", date, note: "Salary · 1st cut-off", recurringId: "rec_demo_salary_a" });
+    if (d === 16) add({ type: "income", amount: P(16000), accountId: "acc_demo_main", categoryId: "cat_salary", date, note: "Salary · 2nd cut-off", recurringId: "rec_demo_salary_b" });
     if (d === 2) {
       add({ type: "expense", amount: P(2000), accountId: "acc_demo_main", categoryId: "cat_family", date, note: "Padala to parents", recurringId: "rec_demo_padala" });
       add({ type: "transfer", amount: P(3000), accountId: "acc_demo_main", toAccountId: "acc_demo_savings", date, note: "Saved for New Phone", goalId: "goal_demo_phone" });
@@ -213,24 +216,27 @@ export function buildDemoDataset(today: ISODate): DemoDataset {
     updatedAt: now,
   }));
 
-  const budgetAmounts: [ID, number][] = [
-    ["cat_food", 5000],
-    ["cat_groceries", 5500],
-    ["cat_transport", 3000],
+  // A monthly amount, or a pair when the category is budgeted per cut-off —
+  // which is how most of the sample set's everyday money is planned, because
+  // that is how it actually arrives.
+  const budgetAmounts: [ID, number, number?][] = [
+    ["cat_food", 2700, 2300],
+    ["cat_groceries", 2700, 2800],
+    ["cat_transport", 1800, 1200],
     ["cat_shopping", 2500],
     ["cat_entertainment", 1500],
     ["cat_subscriptions", 500],
     ["cat_utilities", 5500],
   ];
   const budgets: Budget[] = [-2, -1, 0].flatMap((offset) =>
-    budgetAmounts.map(([categoryId, amount]) => ({
-      id: `bud_demo_${categoryId}_${offset + 2}`,
-      categoryId,
-      month: addMonthKey(month, offset),
-      amount: P(amount),
-      paused: false,
-      createdAt: now,
-    })),
+    budgetAmounts.flatMap(([categoryId, first, second]): Budget[] => {
+      const base = { categoryId, month: addMonthKey(month, offset), paused: false, createdAt: now };
+      if (second === undefined) return [{ ...base, id: `bud_demo_${categoryId}_${offset + 2}`, period: "month", amount: P(first) }];
+      return [
+        { ...base, id: `bud_demo_${categoryId}_${offset + 2}_a`, period: "first", amount: P(first) },
+        { ...base, id: `bud_demo_${categoryId}_${offset + 2}_b`, period: "second", amount: P(second) },
+      ];
+    }),
   );
 
   const debts: Debt[] = [
@@ -260,7 +266,8 @@ export function buildDemoDataset(today: ISODate): DemoDataset {
     updatedAt: now,
   });
   const recurring: RecurringTransaction[] = [
-    rule("rec_demo_salary", "Salary", "income", P(30000), "acc_demo_main", "cat_salary", 1),
+    rule("rec_demo_salary_a", "Salary · 1st cut-off", "income", P(14000), "acc_demo_main", "cat_salary", 1),
+    rule("rec_demo_salary_b", "Salary · 2nd cut-off", "income", P(16000), "acc_demo_main", "cat_salary", 16),
     rule("rec_demo_padala", "Padala to parents", "expense", P(2000), "acc_demo_main", "cat_family", 2),
     rule("rec_demo_spotify", "Spotify", "expense", P(149), "acc_demo_credit", "cat_subscriptions", 8),
     // "Ask first" automation that's waiting today, to show the confirm flow.
@@ -300,7 +307,7 @@ export async function loadDemoData(today: ISODate): Promise<void> {
       onboarded: true,
       demoMode: true,
       currency: "PHP",
-      income: { frequency: "monthly", paydays: [1] },
+      income: { frequency: "semimonthly", paydays: [1, 16], amounts: [P(14000), P(16000)] },
       updatedAt: Date.now(),
     });
   });
