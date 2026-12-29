@@ -17,7 +17,8 @@ to unlock, and no purchase to restore. Everyone who has the app has all of it.
 | `android/` project | Generated, builds, Owwy's icons in every density |
 | `ios/` project | Generated. **Cannot be built on Windows** — see below |
 | App id | `app.owwy.budget` (both platforms) |
-| Version | `versionCode 1`, `versionName 1.0.0` — bump `versionCode` for every upload |
+| Version | `1.0.0` in all four places that carry it — `package.json`, `lib/app-info.ts`, `android/app/build.gradle`, and `MARKETING_VERSION` in the Xcode project (both build configurations). `tests/release.test.ts` fails if they ever disagree |
+| Build numbers | `versionCode 1` on Android, `CURRENT_PROJECT_VERSION 1` on iOS — each must go **up** for every upload, and they count separately |
 | Launcher, adaptive and notification icons | `node scripts/native-icons.mjs`, drawn from `public/icons/app-icon-1024.png` |
 | Release signing | Wired to `android/keystore.properties`, which is gitignored |
 | Cloud backup | **Off.** Android would otherwise copy the whole financial history to the user's Drive, which contradicts the one promise Owwy makes |
@@ -79,8 +80,13 @@ this machine does not have.
 
 - [ ] **Have the privacy policy and terms read by a lawyer.** They are written in plain language and describe what Owwy actually does, but they have not been reviewed by anyone qualified, and both stores require a policy you stand behind.
 - [ ] Replace `owwy-app.vercel.app` / `owwy-site.vercel.app` with the real domain (`site/README.md` lists every place).
-- [ ] Put the live store URLs into `STORE_LINKS` in `lib/premium/index.ts` so `/get/` links to them instead of saying "not on the stores yet".
-- [ ] Bump `versionName` in `lib/app-info.ts` **and** `android/app/build.gradle` together.
+- [ ] Put the live store URLs into `STORE_LINKS` in `lib/premium/index.ts`. That one edit is the whole
+      change: `/get/` reads it and swaps "Not on the stores yet" for buy buttons. Setting only one of the two
+      is expected — the stores rarely go live on the same day — and the page then shows that store's button
+      with "Coming to the <other> as well." underneath. No other file mentions the store links.
+- [ ] Bump the version in all four files above, and raise `versionCode` / `CURRENT_PROJECT_VERSION`.
+      `npx vitest run tests/release.test.ts` catches a file you missed; it cannot catch a build number you
+      forgot to raise, because only the store knows what you last uploaded.
 - [ ] Check the app runs from the bundle, not a dev server: `npm run cap:sync` then run the release build on a real device with aeroplane mode on. Everything should work, the receipt reader included.
 
 ## Things worth deciding, not defaults

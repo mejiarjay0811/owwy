@@ -18,10 +18,16 @@ import { STORE_LINKS, STORE_PRICE_PHP, WHAT_YOU_GET } from "@/lib/premium";
  */
 export default function GetOwwyPage() {
   const native = isNative();
-  const links = [
+  const stores = [
     { id: "play", label: "Google Play", href: STORE_LINKS.play },
     { id: "appStore", label: "App Store", href: STORE_LINKS.appStore },
-  ].filter((l) => l.href);
+  ];
+  // The two stores almost never go live on the same day — Play review and
+  // App Review run on their own clocks, and the accounts behind them are set
+  // up separately. So the page has three states, not two: nothing yet, one
+  // store with the other named, and both.
+  const live = stores.filter((s) => s.href);
+  const pending = stores.filter((s) => !s.href);
 
   return (
     <Page width="narrow">
@@ -69,13 +75,20 @@ export default function GetOwwyPage() {
           </Card>
 
           <div className="mt-5 flex flex-col gap-2">
-            {links.length ? (
-              links.map((l) => (
-                <ButtonLink key={l.id} href={l.href as string} size="xl">
-                  <Smartphone />
-                  {l.label} · &#8369;{STORE_PRICE_PHP}
-                </ButtonLink>
-              ))
+            {live.length ? (
+              <>
+                {live.map((l) => (
+                  <ButtonLink key={l.id} href={l.href as string} size="xl">
+                    <Smartphone />
+                    {l.label} · &#8369;{STORE_PRICE_PHP}
+                  </ButtonLink>
+                ))}
+                {pending.length === 1 ? (
+                  <p className="mt-1 text-center text-caption text-ink-3">
+                    Coming to the {pending[0].label} as well.
+                  </p>
+                ) : null}
+              </>
             ) : (
               <div className="rounded-2xl bg-surface-2 p-4 text-center text-callout text-ink-2">
                 <p className="font-semibold text-ink">Not on the stores yet.</p>
