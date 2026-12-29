@@ -67,7 +67,21 @@ this machine does not have.
 3. On the Mac: `npm install && npm run cap:sync && npx cap open ios`, set the team and bundle id, then Product → Archive → Distribute.
 4. **Price** — Apple sells from a fixed list of price points. ₱199 exists on the Philippine tier list; the store picks the matching tier in every other currency.
 5. **App Privacy** answers mirror Play's: no collection, no tracking, no third-party SDKs.
-6. **Screenshots.** The project is universal (`TARGETED_DEVICE_FAMILY = "1,2"`), so App Store Connect asks for **iPad screenshots as well as iPhone** — a 6.9" iPhone set and a 13" iPad set at minimum. Dropping iPad support would avoid that, but Owwy's layout already works there, so it would be giving something up for nothing.
+6. **Screenshots.** The project is universal (`TARGETED_DEVICE_FAMILY = "1,2"`), so App Store Connect asks for
+   **iPad screenshots as well as iPhone**. Apple's required sizes, checked against its own specification page
+   rather than the folklore — the required iPhone is the *medium* Dynamic Island display, not the biggest one:
+
+   | Set | Portrait pixels | When |
+   |---|---|---|
+   | iPhone, Dynamic Island **medium** (15/16/17, 14 Pro) | `1179 × 2556` or `1206 × 2622` | Always required |
+   | iPad **13-inch** | `2064 × 2752` or `2048 × 2732` | Required because the app runs on iPad |
+
+   Upload the largest you have and App Store Connect scales the rest down, so those two sets are enough. No
+   alpha channel, no transparency — a PNG with transparency is rejected. Dropping iPad support would avoid the
+   second set, but Owwy's layout already works there, so it would be giving something up for nothing.
+
+   > From **April 2027**, apps built against the iOS 27.1 SDK or later also need iPhone Duo screenshots
+   > (`1398 × 2034` outer, `2007 × 2853` inner). Not a concern for the first release.
 7. **Export compliance — decide this before the first upload.** Apple asks whether the app uses non-exempt encryption. The facts: Owwy uses **AES-GCM-256 through WebCrypto** (`lib/security/secrets.ts`) for one purpose — encrypting a BYO AI key at rest on the user's own device. Local protection of the user's own data is generally read as exempt, and `ITSAppUsesNonExemptEncryption` is deliberately **not** set in `Info.plist` so nobody answers this question by accident. It is an export declaration with legal weight: answer it yourself, or have someone qualified answer it, rather than letting a default stand.
 8. Apple reviews by hand. Three things they ask about for an app like this:
    - *What does it do without an account?* Everything — say so in the review notes. Guideline 5.1.1(v) asks apps not to demand a login they don't need, which Owwy doesn't.
